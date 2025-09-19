@@ -1,169 +1,228 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
-import { Play, Clock, Star, Filter } from 'lucide-react'
-import { tutorialModules } from '../data/mockData'
-import { useUser } from '../context/UserContext'
+import { useApp } from '../context/AppContext'
+import { Play, Clock, CheckCircle, Star } from 'lucide-react'
 
 const TutorialsPage = () => {
-  const { user } = useUser()
-  const [selectedCategory, setSelectedCategory] = useState('All')
-  const [selectedDifficulty, setSelectedDifficulty] = useState('All')
-  
-  const categories = ['All', 'Base Makeup', 'Eye Makeup', 'Lip Makeup', 'Face Shaping']
-  const difficulties = ['All', 'Beginner', 'Intermediate', 'Advanced']
-  
-  const filteredTutorials = tutorialModules.filter(tutorial => {
-    const categoryMatch = selectedCategory === 'All' || tutorial.category === selectedCategory
-    const difficultyMatch = selectedDifficulty === 'All' || tutorial.difficulty === selectedDifficulty
-    return categoryMatch && difficultyMatch
-  })
+  const { completedTutorials } = useApp()
 
-  const completedTutorials = user?.completedTutorials || []
+  const tutorials = [
+    {
+      id: 1,
+      title: 'Foundation Basics',
+      description: 'Learn the perfect foundation application technique for a flawless base',
+      duration: '8 min',
+      difficulty: 'Beginner',
+      thumbnail: '/api/placeholder/300/200',
+      modules: ['Skin Prep', 'Foundation Selection', 'Application Technique', 'Blending'],
+      rating: 4.9,
+      students: 1234,
+    },
+    {
+      id: 2,
+      title: 'Eyeshadow Blending',
+      description: 'Master the art of seamless eyeshadow blending for stunning eye looks',
+      duration: '12 min',
+      difficulty: 'Beginner',
+      thumbnail: '/api/placeholder/300/200',
+      modules: ['Brush Selection', 'Color Theory', 'Blending Techniques', 'Common Mistakes'],
+      rating: 4.8,
+      students: 987,
+    },
+    {
+      id: 3,
+      title: 'Perfect Winged Eyeliner',
+      description: 'Create sharp, symmetrical winged eyeliner with confidence',
+      duration: '10 min',
+      difficulty: 'Intermediate',
+      thumbnail: '/api/placeholder/300/200',
+      modules: ['Eye Shape Analysis', 'Tape Method', 'Freehand Technique', 'Fixes & Touch-ups'],
+      rating: 4.7,
+      students: 756,
+    },
+    {
+      id: 4,
+      title: 'Natural Everyday Look',
+      description: 'Complete 5-minute everyday makeup routine for a fresh, natural appearance',
+      duration: '6 min',
+      difficulty: 'Beginner',
+      thumbnail: '/api/placeholder/300/200',
+      modules: ['Quick Base', 'Subtle Eyes', 'Natural Blush', 'Lip Color'],
+      rating: 4.9,
+      students: 1456,
+    },
+    {
+      id: 5,
+      title: 'Contouring for Beginners',
+      description: 'Enhance your natural features with basic contouring techniques',
+      duration: '15 min',
+      difficulty: 'Intermediate',
+      thumbnail: '/api/placeholder/300/200',
+      modules: ['Face Shape Analysis', 'Product Selection', 'Application', 'Blending'],
+      rating: 4.6,
+      students: 543,
+    },
+    {
+      id: 6,
+      title: 'Lip Color Mastery',
+      description: 'From nude to bold: perfect lip color application and longevity tips',
+      duration: '7 min',
+      difficulty: 'Beginner',
+      thumbnail: '/api/placeholder/300/200',
+      modules: ['Lip Prep', 'Color Selection', 'Application Methods', 'Long-lasting Tips'],
+      rating: 4.8,
+      students: 892,
+    },
+  ]
+
+  const isCompleted = (tutorialId) => completedTutorials.includes(tutorialId)
+
+  const getDifficultyColor = (difficulty) => {
+    switch (difficulty) {
+      case 'Beginner':
+        return 'text-green-600 bg-green-100'
+      case 'Intermediate':
+        return 'text-yellow-600 bg-yellow-100'
+      case 'Advanced':
+        return 'text-red-600 bg-red-100'
+      default:
+        return 'text-gray-600 bg-gray-100'
+    }
+  }
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-text-primary mb-4">
-            Interactive Tutorials
-          </h1>
-          <p className="text-lg text-text-secondary max-w-2xl mx-auto">
-            Master makeup techniques with our step-by-step video tutorials. 
-            Each lesson includes practice prompts and interactive elements.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Header */}
+      <div className="space-y-4 mb-12">
+        <h1 className="text-4xl font-bold text-text-primary">
+          Interactive Tutorials
+        </h1>
+        <p className="text-lg text-text-secondary max-w-3xl">
+          Master makeup fundamentals with our step-by-step video tutorials. Each lesson includes practice prompts and interactive elements to ensure you learn effectively.
+        </p>
+      </div>
 
-        {/* Progress Overview */}
-        {user && (
-          <div className="card p-6 mb-8 bg-gradient-to-r from-primary/10 to-accent/10">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h3 className="text-lg font-semibold text-text-primary mb-1">
-                  Your Progress
-                </h3>
-                <p className="text-text-secondary">
-                  {completedTutorials.length} of {tutorialModules.length} tutorials completed
-                </p>
-              </div>
-              <div className="w-full sm:w-64">
-                <div className="bg-surface rounded-full h-3 shadow-inner">
-                  <div 
-                    className="bg-gradient-to-r from-primary to-accent h-full rounded-full transition-all duration-500"
-                    style={{ width: `${(completedTutorials.length / tutorialModules.length) * 100}%` }}
-                  ></div>
-                </div>
-                <p className="text-sm text-text-secondary mt-1 text-right">
-                  {Math.round((completedTutorials.length / tutorialModules.length) * 100)}% Complete
-                </p>
-              </div>
-            </div>
+      {/* Progress Overview */}
+      <div className="card mb-12">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+          <div>
+            <h2 className="text-xl font-semibold text-text-primary mb-2">Your Learning Progress</h2>
+            <p className="text-text-secondary">
+              {completedTutorials.length} of {tutorials.length} tutorials completed
+            </p>
           </div>
-        )}
-
-        {/* Filters */}
-        <div className="card p-6 mb-8">
-          <div className="flex items-center space-x-2 mb-4">
-            <Filter className="w-5 h-5 text-text-secondary" />
-            <span className="font-medium text-text-primary">Filter Tutorials</span>
-          </div>
-          
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-2">
-                Category
-              </label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent"
-              >
-                {categories.map(category => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
+          <div className="w-full sm:w-64">
+            <div className="flex justify-between text-sm text-text-secondary mb-1">
+              <span>Progress</span>
+              <span>{Math.round((completedTutorials.length / tutorials.length) * 100)}%</span>
             </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-2">
-                Difficulty
-              </label>
-              <select
-                value={selectedDifficulty}
-                onChange={(e) => setSelectedDifficulty(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent"
-              >
-                {difficulties.map(difficulty => (
-                  <option key={difficulty} value={difficulty}>{difficulty}</option>
-                ))}
-              </select>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-primary h-2 rounded-full transition-all duration-300"
+                style={{ width: `${(completedTutorials.length / tutorials.length) * 100}%` }}
+              ></div>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Tutorial Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTutorials.map(tutorial => {
-            const isCompleted = completedTutorials.includes(tutorial.id)
-            
-            return (
-              <Link
-                key={tutorial.id}
-                to={`/tutorials/${tutorial.id}`}
-                className="card p-0 overflow-hidden group"
-              >
-                <div className="relative bg-gradient-to-br from-primary/20 to-accent/20 h-48 flex items-center justify-center">
-                  <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                    <Play className="w-8 h-8 text-primary ml-1" />
+      {/* Tutorials Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {tutorials.map((tutorial) => (
+          <div key={tutorial.id} className="group">
+            <Link to={`/tutorials/${tutorial.id}`}>
+              <div className="card hover:shadow-lg transition-all duration-200 group-hover:-translate-y-1">
+                {/* Thumbnail */}
+                <div className="relative mb-4">
+                  <img 
+                    src={tutorial.thumbnail} 
+                    alt={tutorial.title}
+                    className="w-full h-48 object-cover rounded-lg"
+                  />
+                  <div className="absolute inset-0 bg-black/20 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
+                      <Play className="w-6 h-6 text-primary ml-1" />
+                    </div>
                   </div>
-                  {isCompleted && (
-                    <div className="absolute top-4 right-4 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                      <Star className="w-5 h-5 text-white fill-current" />
+                  
+                  {/* Completion Badge */}
+                  {isCompleted(tutorial.id) && (
+                    <div className="absolute top-2 right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-5 h-5 text-white" />
                     </div>
                   )}
-                </div>
-                
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">
-                      {tutorial.category}
-                    </span>
-                    <span className={`text-xs font-medium px-2 py-1 rounded ${
-                      tutorial.difficulty === 'Beginner' 
-                        ? 'text-green-600 bg-green-100'
-                        : tutorial.difficulty === 'Intermediate'
-                        ? 'text-yellow-600 bg-yellow-100'
-                        : 'text-red-600 bg-red-100'
-                    }`}>
-                      {tutorial.difficulty}
-                    </span>
-                  </div>
                   
-                  <h3 className="text-lg font-semibold text-text-primary mb-2">
-                    {tutorial.title}
-                  </h3>
-                  
-                  <p className="text-text-secondary text-sm mb-4">
-                    {tutorial.description}
-                  </p>
-                  
-                  <div className="flex items-center text-text-secondary text-sm">
-                    <Clock className="w-4 h-4 mr-1" />
+                  {/* Duration */}
+                  <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm flex items-center space-x-1">
+                    <Clock className="w-3 h-3" />
                     <span>{tutorial.duration}</span>
                   </div>
                 </div>
-              </Link>
-            )
-          })}
-        </div>
 
-        {filteredTutorials.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-text-secondary text-lg">
-              No tutorials found matching your filters.
-            </p>
+                {/* Content */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(tutorial.difficulty)}`}>
+                      {tutorial.difficulty}
+                    </span>
+                    <div className="flex items-center space-x-1 text-sm text-text-secondary">
+                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      <span>{tutorial.rating}</span>
+                    </div>
+                  </div>
+                  
+                  <h3 className="text-lg font-semibold text-text-primary group-hover:text-primary transition-colors">
+                    {tutorial.title}
+                  </h3>
+                  
+                  <p className="text-text-secondary text-sm leading-relaxed">
+                    {tutorial.description}
+                  </p>
+                  
+                  {/* Modules */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-text-secondary uppercase tracking-wide">
+                      What you'll learn:
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {tutorial.modules.slice(0, 3).map((module, index) => (
+                        <span key={index} className="text-xs bg-gray-100 text-text-secondary px-2 py-1 rounded">
+                          {module}
+                        </span>
+                      ))}
+                      {tutorial.modules.length > 3 && (
+                        <span className="text-xs text-text-secondary">+{tutorial.modules.length - 3} more</span>
+                      )}
+                    </div>
+                  </div>
+                  
+                  {/* Stats */}
+                  <div className="flex items-center justify-between text-xs text-text-secondary pt-2 border-t border-gray-100">
+                    <span>{tutorial.students.toLocaleString()} students</span>
+                    <span className={isCompleted(tutorial.id) ? 'text-green-600 font-medium' : ''}>
+                      {isCompleted(tutorial.id) ? 'Completed' : 'Not started'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Link>
           </div>
-        )}
+        ))}
+      </div>
+
+      {/* Call to Action */}
+      <div className="card bg-gradient-to-r from-primary/5 to-accent/5 mt-16 text-center">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-text-primary">
+            Ready for Advanced Techniques?
+          </h2>
+          <p className="text-text-secondary max-w-2xl mx-auto">
+            Upgrade to premium for access to advanced tutorials, personalized feedback, and exclusive masterclasses with professional makeup artists.
+          </p>
+          <button className="btn-primary">
+            Upgrade to Premium
+          </button>
+        </div>
       </div>
     </div>
   )

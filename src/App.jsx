@@ -1,30 +1,28 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import { Routes, Route } from 'react-router-dom'
-import AppShell from './components/AppShell'
+import { AppProvider } from './context/AppContext'
+import Layout from './components/Layout'
 import HomePage from './pages/HomePage'
-import OnboardingPage from './pages/OnboardingPage'
 import TutorialsPage from './pages/TutorialsPage'
-import TutorialDetailPage from './pages/TutorialDetailPage'
 import ProductsPage from './pages/ProductsPage'
 import KitsPage from './pages/KitsPage'
 import ProgressPage from './pages/ProgressPage'
-import { UserProvider } from './context/UserContext'
+import TutorialDetailPage from './pages/TutorialDetailPage'
 
 function App() {
   return (
-    <UserProvider>
-      <AppShell>
+    <AppProvider>
+      <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/tutorials" element={<TutorialsPage />} />
           <Route path="/tutorials/:id" element={<TutorialDetailPage />} />
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/kits" element={<KitsPage />} />
           <Route path="/progress" element={<ProgressPage />} />
         </Routes>
-      </AppShell>
-    </UserProvider>
+      </Layout>
+    </AppProvider>
   )
 }
 

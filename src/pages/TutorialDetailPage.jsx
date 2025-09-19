@@ -1,271 +1,311 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Play, CheckCircle, Clock, Star } from 'lucide-react'
-import { tutorialModules } from '../data/mockData'
-import { useUser } from '../context/UserContext'
+import { useApp } from '../context/AppContext'
+import { Play, Pause, RotateCcw, CheckCircle, ArrowLeft, Clock, Star, Users } from 'lucide-react'
 
 const TutorialDetailPage = () => {
   const { id } = useParams()
-  const { user, completeModule } = useUser()
+  const { completedTutorials, completeModule } = useApp()
   const [currentStep, setCurrentStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [completedSteps, setCompletedSteps] = useState([])
-  
-  const tutorial = tutorialModules.find(t => t.id === id)
-  const isCompleted = user?.completedTutorials?.includes(id)
-  
-  useEffect(() => {
-    // Load progress from localStorage
-    const saved = localStorage.getItem(`tutorial_${id}_progress`)
-    if (saved) {
-      const progress = JSON.parse(saved)
-      setCompletedSteps(progress.completedSteps || [])
-      setCurrentStep(progress.currentStep || 0)
-    }
-  }, [id])
-  
-  const saveProgress = (step, steps) => {
-    const progress = { currentStep: step, completedSteps: steps }
-    localStorage.setItem(`tutorial_${id}_progress`, JSON.stringify(progress))
-  }
-  
-  if (!tutorial) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-text-primary mb-4">Tutorial Not Found</h1>
-          <Link to="/tutorials" className="btn-primary">
-            Back to Tutorials
-          </Link>
-        </div>
-      </div>
-    )
-  }
-  
-  const handleStepComplete = (stepIndex) => {
-    if (!completedSteps.includes(stepIndex)) {
-      const newCompletedSteps = [...completedSteps, stepIndex]
-      setCompletedSteps(newCompletedSteps)
-      saveProgress(currentStep, newCompletedSteps)
-      
-      // If all steps completed, mark tutorial as complete
-      if (newCompletedSteps.length === tutorial.practicePrompts.length) {
-        completeModule(id)
+  const [showQuiz, setShowQuiz] = useState(false)
+  const [quizAnswer, setQuizAnswer] = useState('')
+
+  // Mock tutorial data - in real app, fetch by id
+  const tutorial = {
+    id: parseInt(id),
+    title: 'Foundation Basics',
+    description: 'Learn the perfect foundation application technique for a flawless base',
+    duration: '8 min',
+    difficulty: 'Beginner',
+    rating: 4.9,
+    students: 1234,
+    videoUrl: '/api/placeholder/800/450',
+    steps: [
+      {
+        id: 1,
+        title: 'Skin Preparation',
+        content: 'Start with clean, moisturized skin. This creates the perfect canvas for foundation application.',
+        duration: '2 min',
+        quiz: {
+          question: 'What should you do before applying foundation?',
+          options: ['Apply directly to skin', 'Cleanse and moisturize', 'Use powder first', 'Skip skincare'],
+          correct: 1
+        }
+      },
+      {
+        id: 2,
+        title: 'Foundation Selection',
+        content: 'Choose a foundation that matches your skin tone and addresses your specific skin needs.',
+        duration: '1.5 min',
+        quiz: {
+          question: 'Where should you test foundation shade?',
+          options: ['On your hand', 'On your jawline', 'On your wrist', 'On your forehead'],
+          correct: 1
+        }
+      },
+      {
+        id: 3,
+        title: 'Application Technique',
+        content: 'Apply foundation in thin layers using your preferred method - brush, sponge, or fingers.',
+        duration: '3 min',
+        quiz: {
+          question: 'What is the best way to apply foundation?',
+          options: ['Thick single layer', 'Thin multiple layers', 'Only in center of face', 'Without blending'],
+          correct: 1
+        }
+      },
+      {
+        id: 4,
+        title: 'Blending and Finishing',
+        content: 'Blend edges seamlessly and set with powder for longevity.',
+        duration: '1.5 min',
+        quiz: {
+          question: 'Why is blending important?',
+          options: ['It looks natural', 'Saves product', 'Takes less time', 'Not necessary'],
+          correct: 0
+        }
       }
+    ]
+  }
+
+  const isCompleted = completedTutorials.includes(tutorial.id)
+  const currentStepData = tutorial.steps[currentStep]
+
+  const handleStepComplete = () => {
+    if (currentStep < tutorial.steps.length - 1) {
+      setCurrentStep(currentStep + 1)
+      setShowQuiz(false)
+      setQuizAnswer('')
+    } else {
+      completeModule(tutorial.id)
     }
   }
-  
-  const nextStep = () => {
-    if (currentStep < tutorial.practicePrompts.length - 1) {
-      const newStep = currentStep + 1
-      setCurrentStep(newStep)
-      saveProgress(newStep, completedSteps)
-    }
-  }
-  
-  const prevStep = () => {
-    if (currentStep > 0) {
-      const newStep = currentStep - 1
-      setCurrentStep(newStep)
-      saveProgress(newStep, completedSteps)
+
+  const handleQuizSubmit = () => {
+    if (parseInt(quizAnswer) === currentStepData.quiz.correct) {
+      handleStepComplete()
+    } else {
+      alert('Try again! Review the content and try the quiz once more.')
     }
   }
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex items-center space-x-4 mb-8">
-          <Link 
-            to="/tutorials" 
-            className="p-2 rounded-lg hover:bg-surface transition-colors"
-          >
-            <ArrowLeft className="w-6 h-6 text-text-secondary" />
-          </Link>
-          <div className="flex-1">
-            <div className="flex items-center space-x-2 mb-1">
-              <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">
-                {tutorial.category}
-              </span>
-              <span className={`text-xs font-medium px-2 py-1 rounded ${
-                tutorial.difficulty === 'Beginner' 
-                  ? 'text-green-600 bg-green-100'
-                  : tutorial.difficulty === 'Intermediate'
-                  ? 'text-yellow-600 bg-yellow-100'
-                  : 'text-red-600 bg-red-100'
-              }`}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Back Navigation */}
+      <Link to="/tutorials" className="inline-flex items-center space-x-2 text-text-secondary hover:text-primary mb-8">
+        <ArrowLeft className="w-4 h-4" />
+        <span>Back to Tutorials</span>
+      </Link>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Content */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Tutorial Header */}
+          <div className="space-y-4">
+            <div className="flex items-center space-x-4">
+              <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-600">
                 {tutorial.difficulty}
               </span>
               {isCompleted && (
-                <span className="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded flex items-center">
-                  <Star className="w-3 h-3 mr-1 fill-current" />
-                  Completed
-                </span>
+                <div className="flex items-center space-x-1 text-green-600">
+                  <CheckCircle className="w-5 h-5" />
+                  <span className="text-sm font-medium">Completed</span>
+                </div>
               )}
             </div>
-            <h1 className="text-3xl font-bold text-text-primary">{tutorial.title}</h1>
-            <p className="text-text-secondary">{tutorial.description}</p>
-            <div className="flex items-center text-text-secondary text-sm mt-2">
-              <Clock className="w-4 h-4 mr-1" />
-              <span>{tutorial.duration}</span>
+            
+            <h1 className="text-3xl font-bold text-text-primary">
+              {tutorial.title}
+            </h1>
+            
+            <p className="text-lg text-text-secondary">
+              {tutorial.description}
+            </p>
+
+            <div className="flex items-center space-x-6 text-sm text-text-secondary">
+              <div className="flex items-center space-x-1">
+                <Clock className="w-4 h-4" />
+                <span>{tutorial.duration}</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                <span>{tutorial.rating}</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <Users className="w-4 h-4" />
+                <span>{tutorial.students.toLocaleString()} students</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Video Player */}
+          <div className="bg-black rounded-lg overflow-hidden">
+            <div className="relative aspect-video">
+              <img 
+                src={tutorial.videoUrl} 
+                alt={`${tutorial.title} - Step ${currentStep + 1}`}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <button
+                  onClick={() => setIsPlaying(!isPlaying)}
+                  className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-colors"
+                >
+                  {isPlaying ? (
+                    <Pause className="w-8 h-8 text-text-primary" />
+                  ) : (
+                    <Play className="w-8 h-8 text-text-primary ml-1" />
+                  )}
+                </button>
+              </div>
+              
+              {/* Step Indicator */}
+              <div className="absolute top-4 left-4 bg-black/70 text-white px-3 py-1 rounded">
+                Step {currentStep + 1} of {tutorial.steps.length}
+              </div>
+              
+              {/* Duration */}
+              <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded">
+                {currentStepData.duration}
+              </div>
+            </div>
+          </div>
+
+          {/* Step Content */}
+          <div className="card">
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold text-text-primary mb-2">
+                  {currentStepData.title}
+                </h2>
+                <p className="text-text-secondary leading-relaxed">
+                  {currentStepData.content}
+                </p>
+              </div>
+
+              {/* Interactive Quiz */}
+              {!showQuiz ? (
+                <div className="text-center">
+                  <button
+                    onClick={() => setShowQuiz(true)}
+                    className="btn-primary"
+                  >
+                    Test Your Knowledge
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4 border-t border-gray-100 pt-6">
+                  <h3 className="font-semibold text-text-primary">
+                    Quick Check: {currentStepData.quiz.question}
+                  </h3>
+                  
+                  <div className="space-y-2">
+                    {currentStepData.quiz.options.map((option, index) => (
+                      <label
+                        key={index}
+                        className="flex items-center space-x-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="quiz"
+                          value={index}
+                          checked={quizAnswer === index.toString()}
+                          onChange={(e) => setQuizAnswer(e.target.value)}
+                          className="text-primary focus:ring-primary"
+                        />
+                        <span className="text-text-primary">{option}</span>
+                      </label>
+                    ))}
+                  </div>
+                  
+                  <button
+                    onClick={handleQuizSubmit}
+                    disabled={!quizAnswer}
+                    className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Submit Answer
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Video Player */}
-          <div className="lg:col-span-2">
-            <div className="card p-0 overflow-hidden mb-6">
-              <div className="relative bg-gradient-to-br from-primary/20 to-accent/20 aspect-video flex items-center justify-center">
-                {!isPlaying ? (
-                  <button
-                    onClick={() => setIsPlaying(true)}
-                    className="w-20 h-20 bg-surface rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
-                  >
-                    <Play className="w-10 h-10 text-primary ml-1" />
-                  </button>
-                ) : (
-                  <iframe
-                    src={tutorial.videoUrl}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  ></iframe>
-                )}
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Progress */}
+          <div className="card">
+            <h3 className="font-semibold text-text-primary mb-4">Your Progress</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="text-text-secondary">Completion</span>
+                <span className="text-primary font-medium">
+                  {Math.round(((currentStep + 1) / tutorial.steps.length) * 100)}%
+                </span>
               </div>
-            </div>
-
-            {/* Practice Steps */}
-            <div className="card p-6">
-              <h3 className="text-xl font-semibold text-text-primary mb-4">
-                Practice Steps
-              </h3>
-              
-              <div className="space-y-4">
-                {tutorial.practicePrompts.map((prompt, index) => (
-                  <div
-                    key={index}
-                    className={`p-4 rounded-lg border-2 transition-all ${
-                      index === currentStep
-                        ? 'border-primary bg-primary/5'
-                        : index < currentStep
-                        ? 'border-green-300 bg-green-50'
-                        : 'border-gray-200'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                          completedSteps.includes(index)
-                            ? 'bg-green-500 text-white'
-                            : index === currentStep
-                            ? 'bg-primary text-white'
-                            : 'bg-gray-200 text-gray-600'
-                        }`}>
-                          {completedSteps.includes(index) ? (
-                            <CheckCircle className="w-5 h-5" />
-                          ) : (
-                            index + 1
-                          )}
-                        </div>
-                        <span className={`${
-                          index === currentStep ? 'font-medium text-primary' : 'text-text-primary'
-                        }`}>
-                          {prompt}
-                        </span>
-                      </div>
-                      
-                      {index === currentStep && !completedSteps.includes(index) && (
-                        <button
-                          onClick={() => handleStepComplete(index)}
-                          className="btn-primary text-sm"
-                        >
-                          Mark Complete
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              
-              {/* Navigation */}
-              <div className="flex justify-between mt-6">
-                <button
-                  onClick={prevStep}
-                  disabled={currentStep === 0}
-                  className={`btn-secondary ${
-                    currentStep === 0 ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                >
-                  Previous Step
-                </button>
-                
-                <button
-                  onClick={nextStep}
-                  disabled={currentStep === tutorial.practicePrompts.length - 1}
-                  className={`btn-primary ${
-                    currentStep === tutorial.practicePrompts.length - 1 ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                >
-                  Next Step
-                </button>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div 
+                  className="bg-primary h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${((currentStep + 1) / tutorial.steps.length) * 100}%` }}
+                ></div>
               </div>
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Progress */}
-            <div className="card p-6">
-              <h3 className="text-lg font-semibold text-text-primary mb-4">
-                Your Progress
-              </h3>
-              <div className="space-y-3">
-                <div className="flex justify-between text-sm">
-                  <span>Steps Completed</span>
-                  <span>{completedSteps.length}/{tutorial.practicePrompts.length}</span>
-                </div>
-                <div className="bg-gray-200 rounded-full h-2">
-                  <div
-                    className="bg-gradient-to-r from-primary to-accent h-2 rounded-full transition-all"
-                    style={{ width: `${(completedSteps.length / tutorial.practicePrompts.length) * 100}%` }}
-                  ></div>
-                </div>
-                {completedSteps.length === tutorial.practicePrompts.length && (
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <CheckCircle className="w-8 h-8 text-white" />
+          {/* Step Navigation */}
+          <div className="card">
+            <h3 className="font-semibold text-text-primary mb-4">Tutorial Steps</h3>
+            <div className="space-y-2">
+              {tutorial.steps.map((step, index) => (
+                <button
+                  key={step.id}
+                  onClick={() => setCurrentStep(index)}
+                  className={`w-full text-left p-3 rounded-lg transition-colors ${
+                    index === currentStep
+                      ? 'bg-primary/10 text-primary border-2 border-primary/20'
+                      : index < currentStep
+                      ? 'bg-green-50 text-green-700 border border-green-200'
+                      : 'bg-gray-50 text-text-secondary border border-gray-200 hover:bg-gray-100'
+                  }`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
+                      index === currentStep
+                        ? 'bg-primary text-white'
+                        : index < currentStep
+                        ? 'bg-green-500 text-white'
+                        : 'bg-gray-300 text-gray-600'
+                    }`}>
+                      {index < currentStep ? <CheckCircle className="w-4 h-4" /> : index + 1}
                     </div>
-                    <p className="text-green-600 font-medium">Tutorial Completed!</p>
+                    <div className="flex-1">
+                      <div className="font-medium">{step.title}</div>
+                      <div className="text-xs opacity-75">{step.duration}</div>
+                    </div>
                   </div>
-                )}
-              </div>
+                </button>
+              ))}
             </div>
+          </div>
 
-            {/* Related Tutorials */}
-            <div className="card p-6">
-              <h3 className="text-lg font-semibold text-text-primary mb-4">
-                Related Tutorials
-              </h3>
-              <div className="space-y-3">
-                {tutorialModules
-                  .filter(t => t.id !== id && t.category === tutorial.category)
-                  .slice(0, 2)
-                  .map(related => (
-                    <Link
-                      key={related.id}
-                      to={`/tutorials/${related.id}`}
-                      className="block p-3 rounded-lg hover:bg-primary/5 transition-colors"
-                    >
-                      <h4 className="font-medium text-text-primary text-sm mb-1">
-                        {related.title}
-                      </h4>
-                      <p className="text-xs text-text-secondary">
-                        {related.duration} • {related.difficulty}
-                      </p>
-                    </Link>
-                  ))}
-              </div>
+          {/* Controls */}
+          <div className="card">
+            <div className="space-y-3">
+              <button
+                onClick={() => setCurrentStep(0)}
+                className="w-full btn-outline flex items-center justify-center space-x-2"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>Restart Tutorial</span>
+              </button>
+              
+              {isCompleted && (
+                <div className="text-center p-4 bg-green-50 rounded-lg">
+                  <CheckCircle className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                  <p className="text-green-700 font-medium">Tutorial Completed!</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
